@@ -24,6 +24,8 @@ Domain gap được tính theo AP50 synth_only: 93.9 − 34.6 = 59.3 điểm. Tr
 
 ## 3. Quá trình thử nghiệm
 
+Cả bảy lượt train đều dùng TRAIN_PROTOCOL 2, seed 0 và cùng label hash `8493b2aa545f`; không có XML nào thay đổi giữa các lượt.
+
 Giả thuyết của mixed_200 và mixed_100 là thay đổi số ảnh synthetic (200 so với 100) trong khi giữ 30 ảnh thật, 400 iterations, imgsz 480 và freeze 10. `simple_flip` giữ tỷ lệ 30+100 rồi bật fliplr=0.5; AP50 thật đạt 60.2. `advanced_mosaic` giữ cùng tỷ lệ và fliplr, thêm mosaic=0.3; kết quả 58.9, thấp hơn simple_flip 1.3 điểm. Ảnh results/advanced_mosaic_batch.jpg cho thấy các cảnh được ghép; box car và person bám theo phần đối tượng còn thấy trong các ô ảnh, nhưng số ảnh kiểm tra nhỏ nên không suy rộng tính ổn định của box cho mọi phép ghép.
 
 `filtered_synth` giữ cấu hình mixed_100 và thêm duy nhất tiêu chí synth.min_car=1; có ít nhất 100 ảnh đáp ứng. AP50 thật là 58.5 (car 64.7, person 52.3), so với mixed_100 là 57.9 (car 67.2, person 48.6): tổng tăng 0.6, car giảm 2.5, person tăng 3.7 điểm. Kết quả chưa cho thấy lọc này cải thiện car; nó chỉ gợi ý thay đổi thành phần lớp/cảnh có thể tác động khác nhau tới hai lớp. `mixed_200` đạt 59.7; `advanced_mosaic` không vượt `simple_flip`, nên chưa có căn cứ chọn mosaic làm bước tiếp theo. Không dùng test_real để tạo dữ liệu train hay làm nguồn tham chiếu phong cách.
