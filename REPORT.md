@@ -1,4 +1,4 @@
-# Báo cáo Day 18 — kiểm định cuối V7
+# Báo cáo Day 18 — kiểm định cuối V8
 
 Mã số: 2A202603083
 
@@ -10,9 +10,11 @@ Môi trường: NVIDIA GeForce RTX 3050 Ti Laptop GPU, CUDA:0 (4 GB VRAM), Ultra
 
 ## 1. Dữ liệu và kiểm định nhãn
 
-Đã rà hình ảnh toàn khung, overlay nhãn, crop phóng lớn, 50 box có ít nhất một cạnh dưới 12 px, 19 cặp box chồng lấp cao, hàng đợi QC và các vùng được mô hình gợi ý trên 54 ảnh thật (24 test, 30 train). Đây là kiểm tra có AI hỗ trợ, không phải xác nhận thủ công độc lập của sinh viên.
+Đã rà hình ảnh toàn khung, overlay nhãn, crop phóng lớn, 52 box có ít nhất một cạnh dưới 12 px, các cặp box chồng lấp được liệt kê trong audit V7, hàng đợi QC và các vùng được mô hình gợi ý trên 54 ảnh thật (24 test, 30 train). Cả 52 box cạnh ngắn đều có diện tích từ 144 px² trở lên; không dùng riêng cạnh ngắn làm lý do xóa.
 
-So với bản V7 trước khi rà (295 box: 142 test, 153 train), bản hiện tại có 292 box: test_real 141 (108 car, 33 person), real_train 151 (137 car, 14 person). V7 xóa 7 box sai/trùng, thêm 4 người đi bộ bị thiếu và thu gọn 1 box xe phủ hai xe; 287 box còn lại giữ nguyên. Bốn box phản chiếu ca-pô/dashboard bị xóa ở r019, r054, r062, r068; ba box xe trùng/không đúng biên bị xóa ở r058, r077, r028. Ở r028, box SUV được thu gọn để tách khỏi sedan kế bên. Bốn người được thêm tại r015, r058 (hai người), r063. 50 box nhỏ được xem riêng và giữ lại; không dùng kích thước cạnh đơn lẻ làm lý do xóa.
+So với bản V7 trước khi rà (295 box: 142 test, 153 train), bản hiện tại có 292 box: test_real 141 (108 car, 33 person), real_train 151 (137 car, 14 person). V7 xóa 7 box sai/trùng, thêm 4 người đi bộ bị thiếu và thu gọn 1 box xe phủ hai xe; 287 box còn lại giữ nguyên. Bốn box phản chiếu ca-pô/dashboard bị xóa ở r019, r054, r062, r068; ba box xe trùng/không đúng biên bị xóa ở r058, r077, r028. Ở r028, box SUV được thu gọn để tách khỏi sedan kế bên. Bốn người được thêm tại r015, r058 (hai người), r063.
+
+Trong rà soát V8, ảnh gốc và overlay của 54/54 khung cùng crop của 292/292 box đã được kiểm tra bằng thị giác AI; từng ảnh và số box được ghi trong [audit V8](results/annotation_audit_v8.csv). Đây không phải bằng chứng sinh viên đã tự rà bằng mắt theo RULES.md. Không sửa XML trong lượt V8. Hai vùng cần người xác nhận thêm là box person tại r014 `[58,153,68,172]` (không thấy rõ hình người ở crop) và r034 `[117,144,128,175]` (không phân biệt chắc người đi bộ với người đang đi xe đạp ở độ phân giải này). Giữ nguyên, không ép nhãn; chưa có văn bản xác nhận phạm vi AI riêng từ Mentor trong repository.
 
 Từ bộ prelabel ban đầu 320 box, nhật ký thao tác ghi 33 box xóa, 5 box thêm và 1 box chỉnh; bộ nhãn cuối có 292 box. Thống kê chính thức từ `python scripts/lab.py labels` là 286 giữ nguyên, 0 chỉnh, 6 thêm và 34 xóa. Hai cách đếm khác nhau vì script ghép box cùng lớp thành một lần chỉnh chỉ khi IoU từ 0.5 trở lên. Ở r028, box SUV được thu gọn từ `[252,148,326,176]` thành `[252,148,287,176]`; IoU là 0.473. Nhật ký thao tác ghi đây là một lần chỉnh kích thước, còn phép đối chiếu chính thức tính box cũ là xóa và box mới là thêm. Vì thế số chỉnh giảm 1, số thêm tăng 1 và số xóa tăng 1 so với nhật ký; đây là khác biệt cách đếm, không phải thay đổi XML để khớp thống kê. 286 box giữ nguyên cộng 6 box thêm thành 292 box cuối.
 
@@ -43,7 +45,7 @@ Cả bảy cấu hình được huấn luyện lại sau khi chốt nhãn, dùng
 - **mixed_100:** giả thuyết giảm synthetic còn 100 ảnh vẫn giữ lợi ích so với real-only và giảm lượng dữ liệu tổng hợp. AP50 thật 54.5, tăng 2.7 điểm so với real-only nhưng thấp hơn mixed_200. Dùng làm nền cho các phép thử augmentation/lọc.
 - **filtered_synth:** giả thuyết chỉ lấy ảnh synthetic có ít nhất một xe sẽ cải thiện lớp xe so với mixed_100. AP50 tổng 58.8 (+4.3), car 63.3 (+2.1), person 54.3 (+6.4) so với mixed_100. Kết quả tăng ở cả hai lớp trên lần chạy này; giữ bộ lọc làm ứng viên.
 - **simple_flip:** giả thuyết lật ngang với xác suất 0.5 trên mixed_100 sẽ tăng tính bất biến trái/phải. AP50 58.5 (+4.0), car 63.9 (+2.7), person 53.1 (+5.2) so với mixed_100. Có cải thiện tổng; giữ làm augmentation đơn giản.
-- **advanced_mosaic:** giả thuyết thêm mosaic 0.3 lên simple_flip sẽ tăng đa dạng bố cục. AP50 60.0, cao hơn simple_flip 1.5 điểm và là mức cao nhất; car 68.3, person 51.8. Giữ là cấu hình tốt nhất trong các lượt đã chạy, nhưng chênh lệch chưa được xác nhận trên tập độc lập. Batch lưu tại `results/advanced_mosaic_batch.jpg`; rà các ví dụ batch đã lưu không thấy lỗi box rõ ràng, nhưng không đại diện mọi phép biến đổi ngẫu nhiên.
+- **advanced_mosaic:** giả thuyết thêm mosaic 0.3 lên simple_flip sẽ tăng đa dạng bố cục. AP50 60.0, cao hơn simple_flip 1.5 điểm và là mức cao nhất; car 68.3, person 51.8. Với 130 ảnh train, protocol chạy 24 epoch và đặt `close_mosaic=5`; `results/advanced_mosaic_batch.jpg` có batch mosaic thực tế, phù hợp với phép biến đổi đã bật trong 19 epoch đầu. Giữ là cấu hình tốt nhất trong các lượt đã chạy, nhưng chênh lệch chưa được xác nhận trên tập độc lập. Rà các ví dụ batch đã lưu không thấy lỗi box rõ ràng, nhưng không đại diện mọi phép biến đổi ngẫu nhiên.
 
 ## 4. So sánh cuối và giới hạn kết luận
 
