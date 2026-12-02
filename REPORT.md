@@ -31,6 +31,8 @@ Gap được tính trên `synth_only`: 93.9 − 33.9 = 60.0 điểm AP50. Trong 
 
 Bộ test thật công khai chỉ có 24 ảnh; điểm số có nhiễu mẫu và việc chọn cấu hình theo chính tập này gây selection bias. Các số liệu phù hợp để so sánh trong lab, không đảm bảo kết quả trên dữ liệu khác.
 
+Đối chiếu các ảnh mẫu [r019](data/images/test_real/r019.jpg), [r024](data/images/test_real/r024.jpg), [r054](data/images/real_train/r054.jpg) với CARLA [m001](data/images/synth/m001.jpg), [m004](data/images/synth/m004.jpg), [m013](data/images/synth/m013.jpg): ở các ảnh thật đã xem, ánh sáng và bóng tự nhiên thay đổi theo cảnh, mặt đường và tán cây có texture không đều, mật độ xe/người khác nhau; r019 và r054 còn có phản chiếu ca-pô ở tiền cảnh. Các mẫu CARLA m001/m013 tối và có phong cách đồ họa đồng đều hơn, với bố cục bus và một người đi bộ lặp lại; m004 có mặt đường ướt với phản xạ sáng mạnh và người đứng cạnh bus. Những mẫu này gợi ý khác biệt về ánh sáng, texture, phản xạ, mật độ và bố cục che khuất; đây là quan sát trên sáu ảnh minh họa, không khái quát toàn bộ hai miền. Bus không thuộc taxonomy của lab nên không được gán nhãn `car`.
+
 ## 3. Thử nghiệm và quyết định
 
 Cả bảy cấu hình được huấn luyện lại sau khi chốt nhãn, dùng cùng label hash, seed 0, TRAIN_PROTOCOL 2, 400 iterations, imgsz 480, freeze 10, CUDA:0. Mỗi giả thuyết dưới đây chỉ đổi biến nêu trong cấu hình so sánh.
@@ -54,3 +56,18 @@ Cả bảy cấu hình được huấn luyện lại sau khi chốt nhãn, dùng
 | advanced_mosaic | 30 + 100 | fliplr=0.5, mosaic=0.3 | **60.0** | 68.3 | 51.8 | 53.9 | 71.0 | 99.8 |
 
 `advanced_mosaic` đứng đầu trong các cấu hình đã thử, hơn baseline real_only 8.2 điểm AP50 trên 24 ảnh test thật. Chọn cấu hình này làm kết quả tốt nhất hiện tại; đây chưa phải phép đo độc lập do cùng tập công khai được dùng để so sánh. Chưa có kết quả trên bộ riêng của Coach nên không thể xác nhận rubric/điểm tối đa 5 điểm ở mục đánh giá đó. Các box còn chưa kết luận và giới hạn kích thước tập test cũng cần được tính đến khi đọc kết quả.
+
+### Đối chiếu rubric (không tự chấm điểm)
+
+| Hạng mục rubric | Bằng chứng và trạng thái | Điểm còn chưa xác nhận / bước tiếp theo |
+|---|---|---|
+| 15 — nhãn 24 ảnh test thật | XML, overlay, nhật ký và rà soát AI hỗ trợ được lưu; 141 box hiện tại. | Còn các trường hợp khó nêu ở mục 1; chưa có kiểm định độc lập của sinh viên. |
+| 10 — nhãn 30 ảnh train thật | XML, overlay, nhật ký và rà soát AI hỗ trợ được lưu; 151 box hiện tại. | Còn các trường hợp khó nêu ở mục 1; chưa có kiểm định độc lập của sinh viên. |
+| 10 — baseline, domain gap và lỗi bỏ sót | Hai baseline, gap 60.0 và lỗi xe nhỏ bị bỏ sót trong synth_only được dẫn ở mục 2. | Điểm dựa trên tập test công khai 24 ảnh. |
+| 20 — augmentation và kiểm tra ảnh | Có simple_flip, advanced_mosaic và ảnh batch; các batch đã lưu được xem để kiểm tra box. | Quan sát các ví dụ lưu không bao quát mọi phép biến đổi ngẫu nhiên. |
+| 15 — lọc và trộn synthetic | Có mixed_100, mixed_200, điều kiện filtered_synth `min_car=1`; manifest đã kiểm tra không chứa ảnh test. | Chưa đánh giá trên tập miền thật độc lập. |
+| 15 — quy trình thử nghiệm | Năm thử nghiệm có giả thuyết, thay đổi, kết quả và quyết định ở mục 3; protocol, seed và label hash thống nhất. | Chưa đo độ biến thiên qua nhiều seed. |
+| 10 — kết luận và giới hạn | Mục 4 báo cấu hình đứng đầu, mức hơn real_only 8.2 AP50 và giới hạn chọn cấu hình trên cùng tập. | Không suy rộng mức tăng này ra dữ liệu riêng của Coach. |
+| 5 — tập chấm riêng của Coach | Chưa có prediction/ground truth từ tập riêng trong repository. | Chưa thể xác nhận; rubric yêu cầu cải thiện AP50 ít nhất 15 điểm trên tập này để đạt đủ 5 điểm. |
+
+Bảng này liệt kê bằng chứng và phần còn thiếu, không tự gán tổng điểm. Coach là người xác nhận kết quả trên tập chấm riêng.
