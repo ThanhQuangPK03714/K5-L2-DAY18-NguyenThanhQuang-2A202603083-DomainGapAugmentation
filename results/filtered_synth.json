@@ -3,7 +3,7 @@
   "protocol": 2,
   "seed": 0,
   "config": {
-    "note": "So s?nh mixed_100 b?ng c?ch gi? ?? 100 ?nh t?ng h?p nh?ng ch? l?y c?nh c? ?t nh?t m?t xe.",
+    "note": "Đối chứng mixed_100, yêu cầu mỗi ảnh tổng hợp có ít nhất một xe.",
     "real": 1,
     "synth": {
       "count": 100,
@@ -21,7 +21,7 @@
     "augmented": 0
   },
   "device": "0",
-  "train_seconds": 82,
+  "train_seconds": 87,
   "labels": "8493b2aa545f",
   "metrics": {
     "test_real": {
