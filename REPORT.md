@@ -2,7 +2,7 @@
 
 Mã số: 2A202603083
 Sinh viên: Nguyễn Thanh Quang
-Link fork GitHub: https://github.com/ThanhQuangPK03714/K5-L2L3-Lab-Day18-2A202603083-NguyenThanhQuang-DomainGap-Augmentation
+Link fork GitHub: https://github.com/ThanhQuangPK03714/K5-L2-DAY18-NguyenThanhQuang-2A202603083-DomainGapAugmentation
 Thiết bị train: NVIDIA GeForce RTX 3050 Ti Laptop GPU, CUDA:0, 4 GB VRAM; Ultralytics 8.4.214, seed 0.
 
 ## 1. Dữ liệu và rà nhãn
