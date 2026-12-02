@@ -1,0 +1,12 @@
+{
+  "note": "Giảm synthetic từ 200 xuống 100 để so sánh ảnh hưởng của tỷ lệ trộn dữ liệu.",
+  "real": 1,
+  "synth": {
+    "count": 100
+  },
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

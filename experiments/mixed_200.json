@@ -1,0 +1,12 @@
+{
+  "note": "Thêm 200 ảnh mô phỏng bên cạnh 30 ảnh thật để đo tác động của dữ liệu tổng hợp.",
+  "real": 1,
+  "synth": {
+    "count": 200
+  },
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}
