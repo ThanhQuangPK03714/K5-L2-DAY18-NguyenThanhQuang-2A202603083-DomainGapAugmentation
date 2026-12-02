@@ -20,7 +20,7 @@ Từ bộ prelabel ban đầu 320 box, nhật ký thao tác ghi 33 box xóa, 5 b
 
 Các trường hợp chưa kết luận vẫn được giữ nguyên và ghi trong `results/annotation_review_queue.csv`, `results/annotation_audit_v7.csv` và `results/annotation_edits.csv`: còn 6 ứng viên QC chưa xác định và 5 gợi ý người đi bộ có bằng chứng chưa đủ (r025, r026, hai vùng ở r028, r075), cùng một số cặp xe chồng lấp khó xác định ranh giới. Đã xem lại crop và khung hình gốc; các vùng này vẫn chưa cho thấy bằng chứng trực quan đủ mạnh để đổi nhãn. Không ép các trường hợp này thành nhãn chắc chắn. Xem [ảnh đối chiếu trước/sau](results/labels_before_after.jpg), [crop kiểm tra](results/annotation_audit_v7_crops.jpg), nhật ký chỉnh sửa và audit CSV.
 
-Label hash dùng chung cho mọi lượt train: `1c144dcef2aa`. SHA-256 XML cuối: test `a169f4ba22bbb696072fa7e3aa13b6b4efd63adc288d8cd2f6d00752aa6bb994`; train `513beb2172a2aa4feea7ecccce43c841b32219da55747c24d4fffcbc590970eb`.
+Label hash dùng chung cho mọi lượt train: `1c144dcef2aa`. SHA-256 XML cuối sau chuẩn hóa line ending về LF (ổn định giữa các checkout): test `ce39c4bd567a3b362c057cb57c802929af07574aaa998cc57a62c2be70c8485a`; train `f166d8f6ae2cdcf9cffbb8ebceeff95cd17e9862794514a0f72189557a1db1e6`.
 
 ## 2. Baseline và domain gap
 
