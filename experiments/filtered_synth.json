@@ -1,0 +1,13 @@
+{
+  "note": "So s?nh mixed_100 b?ng c?ch gi? ?? 100 ?nh t?ng h?p nh?ng ch? l?y c?nh c? ?t nh?t m?t xe.",
+  "real": 1,
+  "synth": {
+    "count": 100,
+    "min_car": 1
+  },
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

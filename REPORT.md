@@ -2,37 +2,42 @@
 
 Mã số: 2A202603083
 Sinh viên: Nguyễn Thanh Quang
-Link fork GitHub: https://github.com/ThanhQuangPK03714/K5-L2-DAY18-NguyenThanhQuang-2A202603083-DomainGapAugmentation
-Thiết bị train: NVIDIA GeForce RTX 3050 Ti Laptop GPU, CUDA:0, 4 GB VRAM; Ultralytics 8.4.214, seed 0.
+Repository: https://github.com/ThanhQuangPK03714/K5-L2-DAY18-NguyenThanhQuang-2A202603083-DomainGapAugmentation
+Thiết bị: NVIDIA GeForce RTX 3050 Ti Laptop GPU, CUDA:0, 4 GB VRAM; Ultralytics 8.4.214, YOLO26n, seed 0, TRAIN_PROTOCOL 2.
 
 ## 1. Dữ liệu và rà nhãn
 
-Đã kiểm tra ảnh, XML và overlay cho 24 ảnh test và 30 ảnh train bằng AI hỗ trợ; không ghi nhận đây là rà nhãn thủ công của sinh viên. Từ 320 box ban đầu, 293 box được giữ nguyên, 26 box bị xóa và 1 box được thêm; không sửa class hoặc tọa độ box hiện hữu. Các box bị xóa là nhãn car nhầm dải táp lô/phản chiếu ở đáy, thấy rõ tại r030.jpg (test), r047.jpg và r067.jpg (train). Đã thêm xe nhỏ nhìn thấy ở r063.jpg sau khi đối chiếu ảnh gốc và hai đề xuất YOLO11n/YOLO11s ở độ phân giải khác nhau. 33 đề xuất còn lại nhỏ dưới 12×12 px; 9 ca đủ kích thước nhưng chưa đủ bằng chứng nên nằm trong [annotation_review_queue.csv](results/annotation_review_queue.csv). Log có box cũ/mới, lý do và nguồn ở [annotation_edits.csv](results/annotation_edits.csv); ảnh trước/sau ở [labels_before_after.jpg](results/labels_before_after.jpg). Chín ca cần xác nhận độc lập, nên chưa tuyên bố nhãn hoàn chỉnh.
+Từ 320 box ban đầu (143 test, 177 train), giữ 294 box (142 test, 152 train), xóa 26, thêm 1 tại r063.jpg và chỉnh tọa độ/lớp 0; tổng cuối 295 (142 test, 153 train). Việc xóa chủ yếu xử lý các box car nhầm dải phản chiếu dashboard/ca-pô ở mép dưới, ví dụ r030.jpg, r047.jpg và r067.jpg. Đề xuất r063 là xe xa còn nhìn thấy, đối chiếu toàn ảnh và hai đề xuất model; đây là AI-assisted annotation, không ghi nhận là rà thủ công độc lập của sinh viên.
+
+Đã xem toàn ảnh, vùng phóng to và overlay cho 50 box có ít nhất một cạnh dưới 12 px. Cả 50 box có diện tích từ 144 px² trở lên nên được giữ theo bộ lọc MIN_AREA=144 của lab; cạnh ngắn riêng lẻ không phải điều kiện xóa tự động. Hàng đợi r011, r012, r021, r028, r033, r048, r054 và hai đề xuất r068 đã được rà lại bằng hình ảnh và box hiện có. r021 (vật thể dạng cột, không phải người), r028 (nằm trên xe đã có box) và r033 (vật thể dạng thùng ven đường, không phải car) không được thêm. Sáu đề xuất còn lại vẫn chưa đủ bằng chứng về đường bao xe độc lập nên giữ nguyên XML và ghi rõ chưa kết luận trong annotation_review_queue.csv. Giới hạn còn lại là độ phân giải nhỏ, che khuất và thiếu ground truth người độc lập.
 
 ## 2. Baseline và domain gap
 
-| Baseline | AP50 thật | AP50 car (thật) | AP50 person (thật) | AP50 synth |
+| Baseline | AP50 thật | AP50 car thật | AP50 person thật | AP50 synth |
 |---|---:|---:|---:|---:|
 | real_only | 49.6 | 61.5 | 37.8 | 82.2 |
-| synth_only | 47.5 | 48.2 | 46.9 | 100.0 |
+| synth_only | 34.6 | 39.9 | 29.3 | 93.9 |
 
-Domain gap (điểm AP50): 52.5
+Domain gap (điểm AP50): 59.3
 
-Baseline synthetic đạt AP50 100.0 trên miền synthetic nhưng 47.5 trên miền thật, cho gap dương 52.5. Ảnh lỗi r011.jpg, r020.jpg và r028.jpg trong [real_only_misses.jpg](results/real_only_misses.jpg) cho thấy phương tiện nhỏ hoặc bị che và người ở gần xe là các trường hợp khó; taxonomy loại rider và ngưỡng 12×12 px cũng giới hạn phần được gán nhãn. Các ví dụ này thuộc tập công khai 24 ảnh dùng để so cấu hình, không phải tập Coach.
+Domain gap được tính theo AP50 synth_only: 93.9 − 34.6 = 59.3 điểm. Trong results/synth_only_misses.jpg, r028.jpg có nhiều xe nhỏ dọc hàng xe bên trái bị bỏ sót (khung đỏ), dù một số xe lớn hơn ở giữa ảnh có dự đoán. Đây là lỗi trên ảnh test thật của synth_only, không lấy nhầm từ real_only_misses.jpg. AP50 được tính lại từ prediction JSON và XML hiện tại bằng logic chính thức; kết quả trên 24 ảnh công khai chỉ dùng để so cấu hình.
 
 ## 3. Quá trình thử nghiệm
 
-Sau khi hoàn thiện XML, cả sáu lượt đã chạy lại tuần tự với YOLO26n, seed 0, 400 bước cấu hình, imgsz 480 và freeze 10. Manifest, hash nhãn 8493b2aa545f, prediction JSON, batch/misses image và metrics đều khớp. mixed_200 (200 ảnh synthetic) đạt AP50 thật 62.6, còn mixed_100 (100 ảnh) đạt 57.7. Với 100 ảnh, simple_flip đạt 62.8; advanced_mosaic giữ lật ngang và thêm mosaic 0.3, đạt 66.0. Đây hỗ trợ thử thêm augment hình học, nhưng chọn trên cùng 24 ảnh có nguy cơ selection bias. Ảnh *_batch.jpg minh họa đầu vào augment lúc train; không sử dụng offline augmentation. Các lượt chạy trên CUDA:0, không song song và không gặp OOM.
+Giả thuyết của mixed_200 và mixed_100 là thay đổi số ảnh synthetic (200 so với 100) trong khi giữ 30 ảnh thật, 400 iterations, imgsz 480 và freeze 10. `simple_flip` giữ tỷ lệ 30+100 rồi bật fliplr=0.5; AP50 thật đạt 60.2. `advanced_mosaic` giữ cùng tỷ lệ và fliplr, thêm mosaic=0.3; kết quả 58.9, thấp hơn simple_flip 1.3 điểm. Ảnh results/advanced_mosaic_batch.jpg cho thấy các cảnh được ghép; box car và person bám theo phần đối tượng còn thấy trong các ô ảnh, nhưng số ảnh kiểm tra nhỏ nên không suy rộng tính ổn định của box cho mọi phép ghép.
 
-## 4. Kết quả và kết luận
+`filtered_synth` giữ cấu hình mixed_100 và thêm duy nhất tiêu chí synth.min_car=1; có ít nhất 100 ảnh đáp ứng. AP50 thật là 58.5 (car 64.7, person 52.3), so với mixed_100 là 57.9 (car 67.2, person 48.6): tổng tăng 0.6, car giảm 2.5, person tăng 3.7 điểm. Kết quả chưa cho thấy lọc này cải thiện car; nó chỉ gợi ý thay đổi thành phần lớp/cảnh có thể tác động khác nhau tới hai lớp. `mixed_200` đạt 59.7; `advanced_mosaic` không vượt `simple_flip`, nên chưa có căn cứ chọn mosaic làm bước tiếp theo. Không dùng test_real để tạo dữ liệu train hay làm nguồn tham chiếu phong cách.
 
-| Thử nghiệm | Thật+Synth+Aug | Bước | imgsz | AP50 thật | car | person | Recall | Precision | AP50 synth | Device |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| real_only | 30+0+0 | 400 | 480 | 49.6 | 61.5 | 37.8 | 52.1 | 74.0 | 82.2 | 0 |
-| synth_only | 0+448+0 | 400 | 480 | 47.5 | 48.2 | 46.9 | 34.5 | 86.0 | 100.0 | 0 |
-| mixed_200 | 30+200+0 | 400 | 480 | 62.6 | 66.9 | 58.3 | 54.2 | 78.6 | 100.0 | 0 |
-| mixed_100 | 30+100+0 | 400 | 480 | 57.7 | 65.4 | 49.9 | 52.1 | 80.4 | 100.0 | 0 |
-| simple_flip | 30+100+0 | 400 | 480 | 62.8 | 68.8 | 56.7 | 54.9 | 76.5 | 100.0 | 0 |
-| advanced_mosaic | 30+100+0 | 400 | 480 | 66.0 | 70.3 | 61.7 | 57.7 | 82.0 | 99.7 | 0 |
+## 4. So sánh và kết luận
 
-Trong sáu lượt, advanced_mosaic cao nhất: AP50 thật 66.0, hơn real_only 16.4 điểm; car tăng 8.8 điểm và person tăng 23.9 điểm. Mục tiêu thử nghiệm +15 điểm đạt trên tập so cấu hình công khai này, nhưng chưa xác nhận tổng quát hóa. Synthetic-only đạt 100.0 trên test_synth mà chỉ 47.5 trên test_real, còn trộn synthetic tăng kết quả thật. Chưa có tập Coach, nên không kết luận điểm riêng hay điểm rubric; 9 ca nhãn đang chờ xác nhận vẫn là giới hạn của bằng chứng.
+| Thử nghiệm | Thật+Synth+Aug | Iterations | imgsz | AP50 thật | car | person | Recall | Precision | AP50 synth | Device |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| real_only | 30+0+0 | 400 | 480 | 49.6 | 61.5 | 37.8 | 52.1 | 74.0 | 82.2 | CUDA:0 |
+| synth_only | 0+448+0 | 400 | 480 | 34.6 | 39.9 | 29.3 | 26.1 | 88.1 | 93.9 | CUDA:0 |
+| mixed_200 | 30+200+0 | 400 | 480 | 59.7 | 65.4 | 54.0 | 51.4 | 79.3 | 100.0 | CUDA:0 |
+| mixed_100 | 30+100+0 | 400 | 480 | 57.9 | 67.2 | 48.6 | 51.4 | 84.9 | 99.8 | CUDA:0 |
+| filtered_synth | 30+100+0 | 400 | 480 | 58.5 | 64.7 | 52.3 | 54.2 | 78.6 | 97.3 | CUDA:0 |
+| simple_flip | 30+100+0 | 400 | 480 | 60.2 | 66.1 | 54.4 | 55.6 | 76.7 | 99.8 | CUDA:0 |
+| advanced_mosaic | 30+100+0 | 400 | 480 | 58.9 | 67.5 | 50.3 | 50.0 | 81.6 | 99.8 | CUDA:0 |
+
+Trong các cấu hình đã chạy, `simple_flip` có AP50 thật cao nhất: 60.2, hơn baseline real_only mới 10.6 điểm; đây là kết quả trên tập công khai 24 ảnh, có nguy cơ selection bias vì cùng tập này được dùng để so cấu hình. Domain gap lớn của synth_only và mức giảm person ở một số cấu hình cho thấy AP tổng hợp không bảo đảm chuyển miền đồng đều. Chưa có đánh giá trên tập riêng của Coach nên không kết luận hiệu suất hoặc điểm rubric trên tập đó.
